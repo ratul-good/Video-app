@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ভিডিও অ্যাপ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #e50914; --telegram-blue: #0088cc; --glow-red: rgba(229, 9, 20, 0.7);
+            --glow-blue: rgba(0, 136, 204, 0.8); --background-dark: #101010; --background-light: #1f1f1f;
+            --text-color: #ffffff; --font-family: 'Noto Sans Bengali', sans-serif;
+        }
+        @keyframes pulse-glow { 0% { box-shadow: 0 0 5px var(--glow-blue), 0 0 10px var(--glow-blue); } 50% { box-shadow: 0 0 20px var(--glow-blue), 0 0 30px var(--glow-blue); } 100% { box-shadow: 0 0 5px var(--glow-blue), 0 0 10px var(--glow-blue); } }
+        body { margin: 0; font-family: var(--font-family); background-color: var(--background-dark); color: var(--text-color); }
+        .tabs { display: flex; justify-content: center; padding: 15px 10px; background-color: var(--background-light); border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 10; }
+        .tab-button { background-color: #333; color: var(--text-color); border: none; padding: 10px 20px; margin: 0 5px; border-radius: 20px; cursor: pointer; font-size: 16px; font-weight: 700; transition: all 0.3s ease; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+        .tab-button.active { background-color: var(--primary-color); color: #fff; box-shadow: 0 0 8px var(--glow-red), 0 0 15px var(--glow-red); }
+        .video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding: 15px; padding-bottom: 90px; }
+        .video-item { cursor: pointer; border-radius: 8px; overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .video-item img { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; display: block; }
+        .video-item:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(255, 255, 255, 0.2); }
+        #floating-share-btn { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background-color: var(--telegram-blue); color: var(--text-color); padding: 12px 20px; border-radius: 30px; border: none; cursor: pointer; font-size: 16px; font-weight: 700; z-index: 999; display: flex; align-items: center; gap: 8px; text-shadow: 0 0 5px rgba(255, 255, 255, 0.8); animation: pulse-glow 3s infinite ease-in-out; transition: all 0.2s ease; }
+        #floating-share-btn:active { transform: translateX(-50%) scale(0.95); animation: none; }
+        @media (max-width: 400px) { .video-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .tab-button { font-size: 14px; padding: 8px 15px; } #floating-share-btn { font-size: 14px; padding: 10px 15px; } }
+    </style>
+</head>
+<body>
+    <div class="tabs">
+        <button class="tab-button active" data-category="today">আজকের ভিডিও</button>
+        <button class="tab-button" data-category="new">নতুন ভিডিও</button>
+        <button class="tab-button" data-category="all">সকল ভিডিও</button>
+    </div>
+    <div class="video-grid" id="video-grid-container"></div>
+    <!-- ভিডিও প্লেয়ারের অংশটি আর দরকার নেই, তাই মুছে ফেলা হলো -->
+    <button id="floating-share-btn"> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.287 5.906c-.778.324-2.334.994-4.666 2.01-.378.15-.577.298-.595.442-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294.26.006.549-.1.868-.32 2.179-1.471 3.304-2.214 3.374-2.23.05-.012.12-.026.166.016.047.041.042.12.037.141-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8.154 8.154 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629.093.06.183.125.27.187.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.426 1.426 0 0 0-.013-.315.337.337 0 0 0-.114-.217.526.526 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09z"/></svg> <span id="share-text">টেলিগ্রামে শেয়ার</span> </button>
+
+    <script>
+        const videoData = {
+            'today': [
+                { img: 'https://i.postimg.cc/RVYWJMkB/images-14.jpg', link: 'dummy_link_1.mp4' },
+                { img: 'https://i.postimg.cc/g26nvCp6/images-13.jpg', link: 'dummy_link_2.mp4' },
+                { img: 'https://i.postimg.cc/BQbLMhH4/images-22.jpg', link: 'dummy_link_2.mp4' },
+                { img: 'https://i.postimg.cc/rp1KK7XC/images-20.jpg', link: 'dummy_link_2.mp4' },
+                { img: 'https://i.postimg.cc/d1J3cDy8/images-12.jpg', link: 'dummy_link_2.mp4' },
+            ],
+            'new': [
+                { img: 'https://i.postimg.cc/rp1KK7XC/images-20.jpg', link: 'dummy_link_2.mp4' },
+                { img: 'https://i.postimg.cc/wB81xgPj/images-19.jpg', link: 'dummy_link_2.mp4' },
+                { img: 'https://i.postimg.cc/yYGJ5Fy9/images-21.jpg', link: 'dummy_link_2.mp4' },         
+                { img: 'https://i.postimg.cc/wB81xgPj/images-19.jpg', link: 'dummy_link_2.mp4' },
+            ],
+            'all': []
+        };
+        
+        const videoGridContainer = document.getElementById('video-grid-container');
+        const shareBtn = document.getElementById('floating-share-btn');
+        
+        const REQUIRED_SHARES = 3;
+
+        function getShareCount() { return parseInt(localStorage.getItem('shareCount') || '0'); }
+        
+        // --- নতুন: শেয়ার কাউন্টার বৃদ্ধি এবং রিসেট করার ফাংশন ---
+        function handleShare() {
+            let count = getShareCount();
+            count++;
+            
+            // ৩ বার শেয়ার হয়ে গেলে কাউন্টার আবার ০ করে দেওয়া হবে
+            if (count >= REQUIRED_SHARES) {
+                localStorage.setItem('shareCount', '0');
+                 alert('ধন্যবাদ! তবে অ্যাপটি আনলক করতে অনুগ্রহ করে আবার ৩ বার শেয়ার করুন।');
+            } else {
+                localStorage.setItem('shareCount', count);
+            }
+        }
+
+        function displayVideos(category) {
+            videoGridContainer.innerHTML = '';
+            const videos = videoData[category] || [];
+            videos.forEach(video => {
+                const item = document.createElement('div');
+                item.className = 'video-item';
+                // data-link অ্যাট্রিবিউট এখন আর দরকার নেই, কারণ ভিডিও প্লে হবে না
+                item.innerHTML = `<img src="${video.img}" alt="Video Thumbnail">`;
+                videoGridContainer.appendChild(item);
+            });
+        }
+        
+        // --- ইভেন্ট লিসেনার: ছবিতে ক্লিক (রিসাইকেল লজিক) ---
+        videoGridContainer.addEventListener('click', (e) => {
+            const item = e.target.closest('.video-item');
+            if (item) {
+                const currentShares = getShareCount();
+                const remaining = REQUIRED_SHARES - currentShares;
+                let message = '';
+                
+                if (remaining === 3) {
+                    message = `ভিডিওটি দেখতে, অনুগ্রহ করে অ্যাপটি ৩টি গ্রুপে শেয়ার করুন।`;
+                } else if (remaining === 2) {
+                    message = `দারুণ! আর মাত্র ২টি গ্রুপে শেয়ার করলেই সব ভিডিও আনলক হয়ে যাবে।`;
+                } else if (remaining === 1) {
+                    message = `আর মাত্র ১টি গ্রুপে শেয়ার করলেই আমাদের অ্যাপের সব ভিডিও আপনি দেখতে পাবেন!`;
+                }
+                
+                alert(message);
+            }
+        });
+        
+        // --- ইভেন্ট লিসেনার: শেয়ার বাটন ক্লিক (রিসাইকেল লজিক) ---
+        shareBtn.addEventListener('click', () => {
+            handleShare(); // শেয়ার কাউন্টার আপডেট ও রিসেট করা
+            
+            const referralCode = Date.now().toString(36);
+            const currentUrl = window.location.href.split('?')[0];
+            const shareUrl = `${currentUrl}?ref=${referralCode}`;
+            
+            const yourBotLink = 'https://t.me/sanjida123_bot';
+            const message = `🔥 নতুন নতুন ভিডিও দেখতে আমাদের অ্যাপটি ব্যবহার করুন!\n\nপ্রতিদিন আপডেট পেতে আমাদের বটে যোগ দিন:\n${yourBotLink}\n\nঅ্যাপ লিংক:\n${shareUrl}`;
+            
+            const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(message)}`;
+            
+            window.open(telegramUrl, '_blank');
+        });
+
+        // --- বাকি কোড ---
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelector('.tab-button.active').classList.remove('active');
+                button.classList.add('active');
+                displayVideos(button.getAttribute('data-category'));
+            });
+        });
+        videoData.all = [...videoData.today, ...videoData.new];
+        displayVideos('today');
+
+    </script>
+</body>
+</html>
